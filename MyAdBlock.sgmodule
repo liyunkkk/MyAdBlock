@@ -1,0 +1,47 @@
+#!name=我的去广告合集
+#!desc=自用 Surge 去广告规则与脚本合集。所有脚本托管在本仓库，改完推仓库后在 Surge 点「更新」即生效。
+#!author=Minis
+#!category=去广告
+
+[Rule]
+DOMAIN-SUFFIX,yxfk.market.chinamobile.com,DIRECT // 中国移动登录风控(营销风控)，拦了会登录报数据异常
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN-SUFFIX,ctobsnssdk.com,REJECT
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN-SUFFIX,gdtimg.com,REJECT
+DOMAIN,pgdt.gtimg.cn,REJECT
+DOMAIN-SUFFIX,sigmob.cn,REJECT
+DOMAIN-SUFFIX,shenshiads.com,REJECT
+DOMAIN-SUFFIX,anythinktech.com,REJECT
+DOMAIN-SUFFIX,tradplusad.com,REJECT
+DOMAIN,open.e.kuaishou.com,REJECT
+DOMAIN,mobads.baidu.com,REJECT
+DOMAIN,cpu-openapi.baidu.com,REJECT
+DOMAIN,adim.pinduoduo.com,REJECT
+DOMAIN,t-dsp.pinduoduo.com,REJECT
+DOMAIN,video-dsp.pddpic.com,REJECT
+DOMAIN-SUFFIX,adn-plus.com.cn,REJECT
+DOMAIN-SUFFIX,ad-scope.com.cn,REJECT
+DOMAIN-SUFFIX,ad.toutiao.com,REJECT
+DOMAIN-SUFFIX,guanggao-prod.cn-shanghai.log.aliyuncs.com,REJECT
+
+[Script]
+起点读书去广告 = type=http-response,pattern=^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/(v4\/client\/getsplashscreen|v2\/deeplink\/geturl|v1\/(client\/getconf|bookshelf\/getHoverAdv|adv\/getadvlistbatch\?positions=iOS_tab|dailyrecommend\/getdailyrecommend)),requires-body=1,max-size=0,script-path=https://raw.githubusercontent.com/liyunkkk/MyAdBlock/main/scripts/qidian_ad_silent.js
+中国移动小程序 = type=http-request,pattern=^https?://wx\.10086\.cn/,script-path=https://raw.githubusercontent.com/liyunkkk/MyAdBlock/main/scripts/chinamobile.ads.js,requires-body=false
+携程小程序去广告 = type=http-response,pattern=^https?://m\.ctrip\.com/restapi/soa2/\d+/getWaterflowInfo,script-path=https://raw.githubusercontent.com/liyunkkk/MyAdBlock/main/scripts/ctripAds.js,requires-body=true
+
+[URL Rewrite]
+^https?:\/\/m\.ctrip\.com\/restapi\/soa2\/\d+\/queryWeChatHotEvent - reject
+^https?:\/\/m\.ctrip\.com\/restapi\/soa2\/\d+\/tripAds\.json - reject
+^https?:\/\/m\.ctrip\.com\/restapi\/soa2\/\d+\/json\/gethotsearchrespbysmallprogram - reject
+^https?:\/\/m\.ctrip\.com\/restapi\/soa2\/\d+\/flightHomeSecondService - reject
+
+[Body Rewrite]
+http-response-jq ^https://app-api\.yangjibao\.com/content/v1/ad/config .data.splash.switch=false|.data.splash.daily_show_limit=0|.data.splash.ad_id=""|.data.feed.discover.position_end=0|.data.feed.discover.ad_id=""
+http-response-jq ^https://app-api\.yangjibao\.com/unify_ad .data.bar=null|.data.notice=null|.data.bubble_notice=null
+
+[MITM]
+hostname = %APPEND% magev6.if.qidian.com, app-api.yangjibao.com, browser-plug-api.yangjibao.com, wx.10086.cn, m.ctrip.com
